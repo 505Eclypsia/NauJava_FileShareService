@@ -1,25 +1,33 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org" xmlns="http://www.w3.org/1999/html" lang="ru">
+<html xmlns:th="http://www.thymeleaf.org" lang="ru">
 <head>
-    <title>Отчет</title>
+    <meta charset="UTF-8">
+    <title>Отчёт — FileShareService</title>
 </head>
 <body>
-    <h1>Отчет статистики файлообменника</h1>
-    <p><strong>Зарегистрировано пользователей:</strong> <span th:text="${userCount}"></span></p>
-    <p><strong>Время подсчета пользователей:</strong> <span th:text="${userCalcTime}"></span> мс</p>
+    <h1>Отчёт статистики файлообменника</h1>
+    <p><strong>Зарегистрировано пользователей:</strong> <span th:text="${userCount}">0</span></p>
+    <p><strong>Время подсчёта пользователей:</strong> <span th:text="${userCalcTime}">0</span> мс</p>
+    <p><strong>Всего скачиваний по ссылкам:</strong> <span th:text="${downloadCount}">0</span></p>
+    <p><strong>Самый популярный браузер:</strong> <span th:text="${popularBrowser}">Нет данных</span></p>
+    <p><strong>Время подсчёта статистики скачиваний:</strong> <span th:text="${downloadsCalcTime}">0</span> мс</p>
     <hr/>
     <h2>Список пакетов в системе</h2>
-    <table border='1' cellpadding='5'>
+    <div th:if="${#lists.isEmpty(packets)}">
+        В системе пока не создано ни одного пакета.
+    </div>
+    <table th:unless="${#lists.isEmpty(packets)}" border="1" cellpadding="5">
         <tr><th>ID</th><th>Название пакета</th><th>UUID хранилища</th><th>Дата создания</th></tr>
         <tr th:each="packet : ${packets}">
             <td th:text="${packet.id}"></td>
             <td th:text="${packet.name}"></td>
             <td th:text="${packet.storageUUID}"></td>
-            <td th:text="${packet.createdAt}"></td>
+            <td th:text="${packet.createdAt != null ? #strings.replace(#strings.substring(packet.createdAt.toString(), 0, 16), 'T', ' ') : '—'}"></td>
         </tr>
     </table>
-    <p><strong>Время выгрузки пакетов:</strong> <span th:text="${packetsCalcTime}"></span> мс</p>
+    <p><strong>Время выгрузки пакетов:</strong> <span th:text="${packetsCalcTime}">0</span> мс</p>
     <hr/>
-    <p><strong>Общее время формирования отчета:</strong> <span th:text="${totalTime}"></span> мс</p>
+    <p><strong>Общее время формирования отчёта:</strong> <span th:text="${totalTime}">0</span> мс</p>
+    <p><a href="/custom/reports/panel">К списку отчётов</a></p>
 </body>
 </html>

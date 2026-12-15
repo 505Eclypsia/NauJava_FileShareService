@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Ссылка недействительна — FileShareService</title>
+</head>
+<body>
+<header>
+    <div>
+        <a th:href="@{/}">FileShareService</a> |
+        <a th:href="@{/login}">Войти</a>
+    </div>
+    <hr/>
+</header>
+
+<main>
+    <p>404</p>
+    <h1>Ссылка не найдена или больше не действует</h1>
+    <p th:text="${errorMessage != null ? errorMessage : 'Возможно, срок действия ссылки истёк, лимит скачиваний исчерпан или владелец удалил ссылку.'}"></p>
+    <div>
+        <a th:href="@{/}">На главную</a>
+    </div>
+</main>
+</body>
+</html>

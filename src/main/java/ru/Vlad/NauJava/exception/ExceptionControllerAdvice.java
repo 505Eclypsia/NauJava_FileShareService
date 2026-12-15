@@ -9,8 +9,18 @@ import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 
+/**
+ * Глобальный обработчик исключений REST-слоя приложения.
+ */
 @ControllerAdvice
 public class ExceptionControllerAdvice {
+
+    /**
+     * Обрабатывает неперехваченные внутренние ошибки сервера (HTTP 500).
+     *
+     * @param e возникшее исключение
+     * @return объект ошибки с описанием
+     */
     @ExceptionHandler(java.lang.Exception.class)
     @ResponseBody
     @ResponseStatus(HttpStatus.INTERNAL_SERVER_ERROR)
@@ -19,6 +29,12 @@ public class ExceptionControllerAdvice {
         return Exception.create(e);
     }
 
+    /**
+     * Обрабатывает ситуации отсутствия запрашиваемого ресурса (HTTP 404).
+     *
+     * @param e исключение отсутствия ресурса
+     * @return объект ошибки с описанием
+     */
     @ExceptionHandler(ResourceNotFoundException.class)
     @ResponseBody
     @ResponseStatus(HttpStatus.NOT_FOUND)
@@ -27,6 +43,12 @@ public class ExceptionControllerAdvice {
         return Exception.create(e);
     }
 
+    /**
+     * Обрабатывает некорректные или отсутствующие параметры запроса (HTTP 400).
+     *
+     * @param e исключение валидации параметров
+     * @return объект ошибки с описанием
+     */
     @ExceptionHandler({MissingServletRequestParameterException.class,
             MethodArgumentTypeMismatchException.class})
     @ResponseBody

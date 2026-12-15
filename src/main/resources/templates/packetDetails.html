@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title th:text="${packet.name} + ' — FileShareService'">Пакет — FileShareService</title>
+</head>
+<body>
+<header>
+    <div>
+        <a th:href="@{/}">FileShareService</a>
+        <nav>
+            <a th:href="@{/}">Главная</a> |
+            <a th:href="@{/custom/packets/view/list}">Мои пакеты</a>
+        </nav>
+        <div>
+            <span th:text="${username}"></span>
+            <form th:action="@{/logout}" method="post">
+                <button type="submit">Выйти</button>
+            </form>
+        </div>
+    </div>
+    <hr/>
+</header>
+
+<main>
+    <div>
+        <a th:href="@{/custom/packets/view/list}">Мои пакеты</a> / <span th:text="${packet.name}"></span>
+    </div>
+
+    <div>
+        <h1 th:text="${packet.name}"></h1>
+        <p>
+            <span>UUID: </span>
+            <span th:text="${packet.storageUUID}"></span>
+            <span> · </span>
+            <span>Изменён: </span>
+            <span th:text="${packet.changedAt != null ? #strings.replace(#strings.substring(packet.changedAt.toString(), 0, 16), 'T', ' ') : '—'}"></span>
+        </p>
+        <div>
+            <a th:if="${!#lists.isEmpty(packet.files)}"
+               th:href="@{/custom/packets/view/{uuid}/download(uuid=${packet.storageUUID})}">Скачать пакет (.zip)</a>
+            <form th:action="@{/custom/packets/view/{uuid}/delete(uuid=${packet.storageUUID})}" method="post">
+                <button type="submit">Удалить пакет</button>
+            </form>
+        </div>
+    </div>
+
+    <div th:if="${successMessage}" th:text="${successMessage}"></div>
+    <div th:if="${errorMessage}" th:text="${errorMessage}"></div>
+
+    <hr/>
+
+    <section>
+        <h2>Переименовать пакет</h2>
+        <form th:action="@{/custom/packets/view/{uuid}/rename(uuid=${packet.storageUUID})}" method="post">
+            <input type="hidden" name="source" value="details" />
+            <input type="text" name="newName" th:value="${packet.name}" required />
+            <button type="submit">Сохранить название</button>
+        </form>
+    </section>
+
+    <hr/>
+
+    <section>
+        <h2>Загрузить файлы</h2>
+        <form th:action="@{/custom/packets/view/{uuid}/files/upload(uuid=${packet.storageUUID})}"
+              method="post" enctype="multipart/form-data">
+            <input type="file" name="files" multiple required />
+            <button type="submit">Загрузить</button>
+        </form>
+        <p>Можно выбрать несколько файлов сразу. Максимальный размер файла и запроса — 50 МБ.</p>
+    </section>
+
+    <hr/>
+
+    <section>
+        <h2>Файлы в пакете</h2>
+
+        <div th:if="${#lists.isEmpty(packet.files)}">
+            В этом пакете пока нет файлов. Выберите один или несколько файлов выше и нажмите «Загрузить».
+        </div>
+
+        <table th:unless="${#lists.isEmpty(packet.files)}" border="1" cellpadding="5">
+            <thead>
+            <tr>
+                <th>#</th>
+                <th>Имя файла</th>
+                <th>Размер</th>
+                <th>Загружен</th>
+                <th>Действия</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="file, stat : ${packet.files}">
+                <td th:text="${stat.count}"></td>
+                <td th:text="${file.name}"></td>
+                <td th:text="${file.sizeBytes != null ? (file.sizeBytes >= 1048576 ? #numbers.formatDecimal(file.sizeBytes / 1048576.0, 1, 2) + ' МБ' : (file.sizeBytes >= 1024 ? #numbers.formatDecimal(file.sizeBytes / 1024.0, 1, 1) + ' КБ' : file.sizeBytes + ' Б')) : '—'}"></td>
+                <td th:text="${file.createdAt != null ? #strings.replace(#strings.substring(file.createdAt.toString(), 0, 16), 'T', ' ') : '—'}"></td>
+                <td>
+                    <a th:href="@{/custom/packets/view/{uuid}/files/{id}/download(uuid=${packet.storageUUID}, id=${file.id})}">Скачать</a>
+
+                    <form th:action="@{/custom/packets/view/{uuid}/files/{id}/rename(uuid=${packet.storageUUID}, id=${file.id})}"
+                          method="post">
+                        <input type="text" name="newName" th:value="${file.name}" required />
+                        <button type="submit">Переименовать</button>
+                    </form>
+
+                    <form th:action="@{/custom/packets/view/{uuid}/files/{id}/delete(uuid=${packet.storageUUID}, id=${file.id})}"
+                          method="post">
+                        <button type="submit">Удалить</button>
+                    </form>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </section>
+
+    <hr/>
+
+    <section>
+        <h2>Ссылки доступа</h2>
+
+        <form th:action="@{/custom/packets/view/{uuid}/share-links/create(uuid=${packet.storageUUID})}" method="post">
+            <div>
+                <label for="maxDownloads">Лимит скачиваний (необязательно):</label>
+                <input id="maxDownloads" type="number" name="maxDownloads" min="1" placeholder="Без лимита" />
+            </div>
+            <div>
+                <label for="expiresAt">Срок действия до (необязательно):</label>
+                <input id="expiresAt" type="datetime-local" name="expiresAt" />
+            </div>
+            <button type="submit">Создать ссылку</button>
+        </form>
+        <p>Оставьте поля пустыми, чтобы создать бессрочную ссылку без ограничения скачиваний.</p>
+
+        <div th:if="${#lists.isEmpty(shareLinks)}">
+            Для этого пакета ещё не создано ни одной публичной ссылки.
+        </div>
+
+        <table th:unless="${#lists.isEmpty(shareLinks)}" border="1" cellpadding="5">
+            <thead>
+            <tr>
+                <th>Ссылка</th>
+                <th>Скачивания</th>
+                <th>Действует до</th>
+                <th>Статус</th>
+                <th>Действия</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="link : ${shareLinks}">
+                <td>
+                    <a th:href="@{/share/{code}(code=${link.code()})}"
+                       target="_blank"
+                       th:text="${baseUrl + '/share/' + link.code()}"></a>
+                </td>
+                <td th:text="${link.downloadCount()} + ' / ' + (${link.maxDownloads() != null ? link.maxDownloads() : '∞'})"></td>
+                <td th:text="${link.expiresAt() != null ? #strings.replace(#strings.substring(link.expiresAt().toString(), 0, 16), 'T', ' ') : 'Бессрочная'}"></td>
+                <td th:text="${link.status()}"></td>
+                <td>
+                    <button type="button"
+                            th:attr="data-copy-url=${baseUrl + '/share/' + link.code()}">Копировать</button>
+
+                    <a th:href="@{/share/{code}(code=${link.code()})}" target="_blank">Открыть</a>
+
+                    <form th:action="@{/custom/packets/view/{uuid}/share-links/{linkId}/delete(uuid=${packet.storageUUID}, linkId=${link.id()})}"
+                          method="post">
+                        <button type="submit">Удалить</button>
+                    </form>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </section>
+</main>
+<script>
+    document.querySelectorAll('[data-copy-url]').forEach(function (button) {
+        button.addEventListener('click', function () {
+            var url = button.getAttribute('data-copy-url');
+            if (!url) {
+                return;
+            }
+
+            var markCopied = function () {
+                button.textContent = 'Скопировано';
+                setTimeout(function () {
+                    button.textContent = 'Копировать';
+                }, 1500);
+            };
+
+            var fallbackCopy = function () {
+                var helper = document.createElement('textarea');
+                helper.value = url;
+                helper.setAttribute('readonly', '');
+                helper.style.position = 'fixed';
+                helper.style.left = '-9999px';
+                document.body.appendChild(helper);
+                helper.select();
+                document.execCommand('copy');
+                document.body.removeChild(helper);
+                markCopied();
+            };
+
+            if (navigator.clipboard && window.isSecureContext) {
+                navigator.clipboard.writeText(url).then(markCopied).catch(fallbackCopy);
+            } else {
+                fallbackCopy();
+            }
+        });
+    });
+</script>
+</body>
+</html>

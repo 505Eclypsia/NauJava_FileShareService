@@ -10,17 +10,30 @@ import ru.Vlad.NauJava.service.ReportService;
 
 import java.util.Map;
 
+/**
+ * REST-контроллер администратора для запуска и просмотра асинхронно сформированных HTML-отчётов.
+ */
 @RestController
 @RequestMapping("/custom/reports")
 public class ReportController {
 
     private final ReportService reportService;
 
+    /**
+     * Создаёт контроллер отчётов.
+     *
+     * @param reportService сервис аналитических отчётов
+     */
     @Autowired
     public ReportController(ReportService reportService) {
         this.reportService = reportService;
     }
 
+    /**
+     * Создаёт отчёт и запускает его асинхронное формирование.
+     *
+     * @return JSON с идентификатором созданного отчёта и подсказкой для проверки статуса
+     */
     @PostMapping
     public ResponseEntity<Map<String, Object>> startReport() {
         Long reportId = reportService.createReport();
@@ -31,6 +44,12 @@ public class ReportController {
         ));
     }
 
+    /**
+     * Возвращает HTML-содержимое отчёта или сообщение о его текущем статусе.
+     *
+     * @param id идентификатор отчёта
+     * @return HTML-страница отчёта либо статус 404/500 при отсутствии или ошибке генерации
+     */
     @GetMapping(value = "/{id}", produces = MediaType.TEXT_HTML_VALUE)
     public ResponseEntity<String> getReportContent(@PathVariable Long id) {
         Report report = reportService.getReport(id);

@@ -12,10 +12,18 @@ import org.springframework.stereotype.Component;
 import ru.Vlad.NauJava.entity.User;
 import ru.Vlad.NauJava.repository.UserRepository;
 
+/**
+ * Адаптер {@link UserDetailsService} для загрузки учётных данных и ролей пользователей Spring Security.
+ */
 @Component
 public class UserDetailService implements UserDetailsService {
     private UserRepository userRepository;
 
+    /**
+     * Создаёт сервис загрузки пользователей для Spring Security.
+     *
+     * @param userRepository репозиторий пользователей
+     */
     public UserDetailService(UserRepository userRepository)
     {
         this.userRepository = userRepository;

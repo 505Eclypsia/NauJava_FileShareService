@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title th:text="${packet.name} + ' — FileShareService'">Общий доступ — FileShareService</title>
+</head>
+<body>
+<header>
+    <div>
+        <a th:href="@{/}">FileShareService</a> |
+        <a th:href="@{/login}">Войти</a>
+    </div>
+    <hr/>
+</header>
+
+<main>
+    <section>
+        <h1 th:text="${packet.name}">Пакет файлов</h1>
+
+        <p>
+            <span>Файлов: <strong th:text="${#lists.size(files)}">0</strong></span>
+            <span> · </span>
+            <span>Размер:
+                <strong th:text="${totalSizeBytes >= 1048576 ? #numbers.formatDecimal(totalSizeBytes / 1048576.0, 1, 2) + ' МБ' : (totalSizeBytes >= 1024 ? #numbers.formatDecimal(totalSizeBytes / 1024.0, 1, 1) + ' КБ' : totalSizeBytes + ' Б')}">0 Б</strong>
+            </span>
+            <span> · </span>
+            <span th:if="${linkInfo.remainingDownloads() != null}">
+                Осталось скачиваний: <strong th:text="${linkInfo.remainingDownloads()}"></strong>
+            </span>
+            <span th:if="${linkInfo.remainingDownloads() == null}">
+                Лимит скачиваний: <strong>Без лимита</strong>
+            </span>
+            <span> · </span>
+            <span th:if="${linkInfo.expiresAt() != null}">
+                Действует до:
+                <strong th:text="${#strings.replace(#strings.substring(linkInfo.expiresAt().toString(), 0, 16), 'T', ' ')}"></strong>
+            </span>
+            <span th:if="${linkInfo.expiresAt() == null}">
+                Срок действия: <strong>Бессрочная</strong>
+            </span>
+        </p>
+
+        <div th:if="${!#lists.isEmpty(files)}">
+            <a th:href="@{/share/{code}/download(code=${linkInfo.code()})}">Скачать архив (.zip)</a>
+        </div>
+        <p th:if="${#lists.isEmpty(files)}">
+            В этом пакете пока нет файлов для скачивания.
+        </p>
+    </section>
+
+    <hr/>
+
+    <section>
+        <h2>Содержимое пакета</h2>
+
+        <div th:if="${#lists.isEmpty(files)}">
+            Пакет пуст.
+        </div>
+
+        <table th:unless="${#lists.isEmpty(files)}" border="1" cellpadding="5">
+            <thead>
+            <tr>
+                <th>#</th>
+                <th>Имя файла</th>
+                <th>Размер</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="file, stat : ${files}">
+                <td th:text="${stat.count}"></td>
+                <td th:text="${file.name}"></td>
+                <td th:text="${file.sizeBytes != null ? (file.sizeBytes >= 1048576 ? #numbers.formatDecimal(file.sizeBytes / 1048576.0, 1, 2) + ' МБ' : (file.sizeBytes >= 1024 ? #numbers.formatDecimal(file.sizeBytes / 1024.0, 1, 1) + ' КБ' : file.sizeBytes + ' Б')) : '—'}"></td>
+            </tr>
+            </tbody>
+        </table>
+    </section>
+</main>
+</body>
+</html>

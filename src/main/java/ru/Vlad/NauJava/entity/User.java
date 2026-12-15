@@ -7,6 +7,9 @@ import jakarta.persistence.*;
 import java.time.Instant;
 import java.util.List;
 
+/**
+ * Сущность пользователя системы, хранящая учётные данные, роль и дату регистрации.
+ */
 @Entity
 @Table(name = "users")
 public class User {
@@ -32,9 +35,20 @@ public class User {
     @OneToMany(mappedBy = "owner", cascade = CascadeType.ALL)
     private List<Packet> packets;
 
+    /** Создаёт пустой экземпляр пользователя. */
     public User(){
     }
 
+    /**
+     * Создаёт пользователя с заданными полями.
+     *
+     * @param id           идентификатор
+     * @param username     логин пользователя
+     * @param passwordHash BCrypt-хэш пароля
+     * @param role         роль пользователя
+     * @param createdAt    время регистрации
+     * @param packets      список пакетов пользователя
+     */
     public User(Long id, String username, String passwordHash, Role role, Instant createdAt, List<Packet> packets) {
         this.id = id;
         this.username = username;
@@ -44,50 +58,62 @@ public class User {
         this.packets = packets;
     }
 
+    /** @return идентификатор пользователя */
     public Long getId() {
         return id;
     }
 
+    /** @param id идентификатор пользователя */
     public void setId(Long id) {
         this.id = id;
     }
 
+    /** @return логин пользователя */
     public String getUsername() {
         return username;
     }
 
+    /** @param username логин пользователя */
     public void setUsername(String username) {
         this.username = username;
     }
 
+    /** @return хэш пароля */
     public String getPassword() {
         return passwordHash;
     }
 
+    /** @param passwordHash хэш пароля */
     public void setPassword(String passwordHash) {
         this.passwordHash = passwordHash;
     }
 
+    /** @return дата и время регистрации */
     public Instant getCreatedAt() {
         return createdAt;
     }
 
+    /** @param createdAt дата и время регистрации */
     public void setCreatedAt(Instant createdAt) {
         this.createdAt = createdAt;
     }
 
+    /** @return список пакетов пользователя */
     public List<Packet> getPackets() {
         return packets;
     }
 
+    /** @param packets список пакетов пользователя */
     public void setPackets(List<Packet> packets) {
         this.packets = packets;
     }
 
+    /** @return роль пользователя */
     public Role getRole() {
         return role;
     }
 
+    /** @param role роль пользователя */
     public void setRole(Role role) {
         this.role = role;
     }

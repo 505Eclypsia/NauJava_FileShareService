@@ -7,6 +7,9 @@ import java.time.Instant;
 import java.util.List;
 
 
+/**
+ * Сущность публичной ссылки доступа к пакету файлов с опциональными сроком действия и лимитом скачиваний.
+ */
 @Entity
 @Table(name = "share_links")
 public class ShareLink {
@@ -18,7 +21,7 @@ public class ShareLink {
     private String code;
 
     @Column(name = "max_downloads")
-    private int maxDownloads;
+    private Integer maxDownloads;
 
     @Column(name = "expires_at")
     private Instant expiresAt;
@@ -34,10 +37,22 @@ public class ShareLink {
     @OneToMany(mappedBy = "shareLink", cascade = CascadeType.ALL)
     private List<DownloadLog> downloadLogs;
 
+    /** Создаёт пустой экземпляр ссылки доступа. */
     public ShareLink(){
     }
 
-    public ShareLink(Long id, String code, int maxDownloads, Instant expiresAt, Instant createdAt, Packet packet, List<DownloadLog> downloadLogs) {
+    /**
+     * Создаёт ссылку доступа с заданными параметрами.
+     *
+     * @param id           идентификатор ссылки
+     * @param code         уникальный код ссылки
+     * @param maxDownloads максимальное число скачиваний (может быть {@code null})
+     * @param expiresAt    срок окончания действия (может быть {@code null})
+     * @param createdAt    время создания
+     * @param packet       целевой пакет
+     * @param downloadLogs журнал скачиваний по ссылке
+     */
+    public ShareLink(Long id, String code, Integer maxDownloads, Instant expiresAt, Instant createdAt, Packet packet, List<DownloadLog> downloadLogs) {
         this.id = id;
         this.code = code;
         this.maxDownloads = maxDownloads;
@@ -47,58 +62,72 @@ public class ShareLink {
         this.downloadLogs = downloadLogs;
     }
 
+    /** @return идентификатор ссылки */
     public Long getId() {
         return id;
     }
 
+    /** @param id идентификатор ссылки */
     public void setId(Long id) {
         this.id = id;
     }
 
+    /** @return уникальный код ссылки */
     public String getCode() {
         return code;
     }
 
+    /** @param code уникальный код ссылки */
     public void setCode(String code) {
         this.code = code;
     }
 
-    public int getMaxDownloads() {
+    /** @return лимит скачиваний или {@code null}, если без лимита */
+    public Integer getMaxDownloads() {
         return maxDownloads;
     }
 
-    public void setMaxDownloads(int maxDownloads) {
+    /** @param maxDownloads лимит скачиваний или {@code null} */
+    public void setMaxDownloads(Integer maxDownloads) {
         this.maxDownloads = maxDownloads;
     }
 
+    /** @return дата окончания действия или {@code null}, если бессрочная */
     public Instant getExpiresAt() {
         return expiresAt;
     }
 
+    /** @param expiresAt дата окончания действия или {@code null} */
     public void setExpiresAt(Instant expiresAt) {
         this.expiresAt = expiresAt;
     }
 
+    /** @return время создания ссылки */
     public Instant getCreatedAt() {
         return createdAt;
     }
 
+    /** @param createdAt время создания ссылки */
     public void setCreatedAt(Instant createdAt) {
         this.createdAt = createdAt;
     }
 
+    /** @return пакет, на который ведёт ссылка */
     public Packet getPacket() {
         return packet;
     }
 
+    /** @param packet пакет, на который ведёт ссылка */
     public void setPacket(Packet packet) {
         this.packet = packet;
     }
 
+    /** @return список записей журнала скачиваний */
     public List<DownloadLog> getDownloadLogs() {
         return downloadLogs;
     }
 
+    /** @param downloadLogs список записей журнала скачиваний */
     public void setDownloadLogs(List<DownloadLog> downloadLogs) {
         this.downloadLogs = downloadLogs;
     }

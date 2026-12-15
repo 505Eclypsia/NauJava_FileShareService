@@ -1,23 +1,91 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org" lang="ru">
 <head>
-    <title>Packet List</title>
+    <meta charset="UTF-8">
+    <title>Мои пакеты — FileShareService</title>
 </head>
 <body>
-<h1>Packet List</h1>
-<table border="1">
-    <tr>
-        <th>ID</th>
-        <th>Имя</th>
-        <th>UUID пакета</th>
-        <th>Дата последнего изменения</th>
-    </tr>
-    <tr th:each="packet : ${packets}">
-        <td th:text="${packet.id}"></td>
-        <td th:text="${packet.name}"></td>
-        <td th:text="${packet.storageUUID}"></td>
-        <td th:text="${packet.changedAt}"></td>
-    </tr>
-</table>
+<header>
+    <div>
+        <a th:href="@{/}">FileShareService</a>
+        <nav>
+            <a th:href="@{/}">Главная</a> |
+            <a th:href="@{/custom/packets/view/list}">Мои пакеты</a>
+        </nav>
+        <div>
+            <span th:text="${username}"></span>
+            <form th:action="@{/logout}" method="post">
+                <button type="submit">Выйти</button>
+            </form>
+        </div>
+    </div>
+    <hr/>
+</header>
+
+<main>
+    <h1>Мои пакеты</h1>
+    <p>Управляйте своими пакетами файлов, переименовывайте их или удаляйте вместе с содержимым.</p>
+
+    <div th:if="${successMessage}" th:text="${successMessage}"></div>
+    <div th:if="${errorMessage}" th:text="${errorMessage}"></div>
+
+    <section>
+        <h2>Создать новый пакет</h2>
+        <form th:action="@{/custom/packets/view/makePacket}" method="post">
+            <input type="text" name="name" placeholder="Название пакета" required />
+            <button type="submit">Создать пакет</button>
+        </form>
+    </section>
+
+    <hr/>
+
+    <section>
+        <h2>Список пакетов</h2>
+
+        <div th:if="${#lists.isEmpty(packets)}">
+            У вас пока нет ни одного пакета. Введите название в форме выше и создайте первый пакет.
+        </div>
+
+        <table th:unless="${#lists.isEmpty(packets)}" border="1" cellpadding="5">
+            <thead>
+            <tr>
+                <th>#</th>
+                <th>Название</th>
+                <th>UUID пакета</th>
+                <th>Изменён</th>
+                <th>Действия</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="packet, stat : ${packets}">
+                <td th:text="${stat.count}"></td>
+                <td>
+                    <a th:href="@{/custom/packets/view/{uuid}(uuid=${packet.storageUUID})}"
+                       th:text="${packet.name}"></a>
+                </td>
+                <td th:text="${packet.storageUUID}"></td>
+                <td th:text="${packet.changedAt != null ? #strings.replace(#strings.substring(packet.changedAt.toString(), 0, 16), 'T', ' ') : '—'}"></td>
+                <td>
+                    <a th:href="@{/custom/packets/view/{uuid}(uuid=${packet.storageUUID})}">Открыть</a>
+
+                    <span th:if="${!#lists.isEmpty(packet.files)}">
+                        | <a th:href="@{/custom/packets/view/{uuid}/download(uuid=${packet.storageUUID})}">Скачать ZIP</a>
+                    </span>
+
+                    <form th:action="@{/custom/packets/view/{uuid}/rename(uuid=${packet.storageUUID})}" method="post">
+                        <input type="hidden" name="source" value="list" />
+                        <input type="text" name="newName" th:value="${packet.name}" required />
+                        <button type="submit">Переименовать</button>
+                    </form>
+
+                    <form th:action="@{/custom/packets/view/{uuid}/delete(uuid=${packet.storageUUID})}" method="post">
+                        <button type="submit">Удалить</button>
+                    </form>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </section>
+</main>
 </body>
 </html>

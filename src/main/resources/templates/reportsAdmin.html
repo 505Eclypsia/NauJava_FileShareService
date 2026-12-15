@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Отчёты администратора — FileShareService</title>
+</head>
+<body>
+<header>
+    <div>
+        <a th:href="@{/}">FileShareService</a>
+        <nav>
+            <a th:href="@{/}">Главная</a> |
+            <a th:href="@{/custom/packets/view/list}">Мои пакеты</a> |
+            <a th:href="@{/custom/reports/panel}">Отчёты</a> |
+            <a th:href="@{/swagger-ui/index.html}">Swagger UI</a>
+        </nav>
+        <div>
+            <span th:text="${username}"></span>
+            <form th:action="@{/logout}" method="post">
+                <button type="submit">Выйти</button>
+            </form>
+        </div>
+    </div>
+    <hr/>
+</header>
+
+<main>
+    <h1>Аналитические отчёты</h1>
+    <p>Асинхронная сводка по пользователям, пакетам, скачиваниям и популярному браузеру.</p>
+
+    <form th:action="@{/custom/reports/panel/create}" method="post">
+        <button type="submit">Сформировать новый отчёт</button>
+    </form>
+
+    <div th:if="${successMessage}" th:text="${successMessage}"></div>
+
+    <hr/>
+
+    <section>
+        <h2>Сформированные отчёты</h2>
+
+        <div th:if="${#lists.isEmpty(reports)}">
+            Отчёты ещё не создавались. Нажмите «Сформировать новый отчёт» выше.
+        </div>
+
+        <table th:unless="${#lists.isEmpty(reports)}" border="1" cellpadding="5">
+            <thead>
+            <tr>
+                <th>ID</th>
+                <th>Статус</th>
+                <th>Действия</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="report : ${reports}">
+                <td th:text="${report.id}"></td>
+                <td th:text="${report.status.name() == 'COMPLETED' ? 'Готов' : (report.status.name() == 'CREATED' ? 'Формируется...' : 'Ошибка')}"></td>
+                <td>
+                    <a th:href="@{/custom/reports/{id}(id=${report.id})}">Открыть HTML</a>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </section>
+</main>
+</body>
+</html>

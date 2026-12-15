@@ -11,10 +11,18 @@ import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
 
+/**
+ * Реализация {@link PacketRepositoryCustom} на базе JPA Criteria API.
+ */
 @Repository
 public class PacketRepositoryImpl implements PacketRepositoryCustom {
     private final EntityManager entityManager;
 
+    /**
+     * Создаёт экземпляр DAO-репозитория пакетов.
+     *
+     * @param entityManager менеджер сущностей JPA
+     */
     @Autowired
     public PacketRepositoryImpl(EntityManager entityManager){
         this.entityManager = entityManager;

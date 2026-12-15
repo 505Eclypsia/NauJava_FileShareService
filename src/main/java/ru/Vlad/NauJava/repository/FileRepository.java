@@ -6,8 +6,28 @@ import ru.Vlad.NauJava.entity.FileItem;
 import ru.Vlad.NauJava.entity.Packet;
 
 import java.util.List;
+import java.util.Optional;
 
+/**
+ * Репозиторий доступа к метаданным загруженных файлов.
+ */
 @RepositoryRestResource(path = "files")
 public interface FileRepository extends CrudRepository<FileItem, Long> {
-    List<FileItem> findByPacket (Packet packet);
+
+    /**
+     * Возвращает все файлы указанного пакета.
+     *
+     * @param packet пакет файлов
+     * @return список файлов пакета
+     */
+    List<FileItem> findByPacket(Packet packet);
+
+    /**
+     * Ищет файл в пакете по его имени.
+     *
+     * @param packet пакет файлов
+     * @param name   имя файла
+     * @return {@link Optional} с найденным файлом
+     */
+    Optional<FileItem> findByPacketAndName(Packet packet, String name);
 }

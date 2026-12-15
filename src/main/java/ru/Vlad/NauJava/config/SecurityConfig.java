@@ -10,16 +10,27 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 
 
+/**
+ * Конфигурация Spring Security: разграничение прав доступа по ролям и шифрование паролей.
+ */
 @Configuration
 @EnableWebSecurity
 public class SecurityConfig {
+
+    /**
+     * Настраивает цепочку фильтров безопасности HTTP-запросов.
+     *
+     * @param http объект конфигурации безопасности HTTP
+     * @return настроенная цепочка фильтров безопасности
+     * @throws Exception при ошибке настройки безопасности
+     */
     @Bean
     public SecurityFilterChain filterChain(HttpSecurity http) throws Exception
     {
         http.csrf(csrf -> csrf.disable()).authorizeHttpRequests((authz) -> authz
-                        .requestMatchers("/registration", "/login", "/logout", "/custom/reports/**")
+                        .requestMatchers("/registration", "/login", "/logout", "/css/**", "/share/**")
                         .permitAll()
-                        .requestMatchers("/swagger-ui/**", "/v3/api-docs/**").hasRole("ADMIN")
+                        .requestMatchers("/swagger-ui/**", "/v3/api-docs/**", "/custom/reports/**").hasRole("ADMIN")
                         .anyRequest().authenticated())
                 .formLogin(Customizer.withDefaults())
                 .httpBasic(Customizer.withDefaults());
@@ -27,6 +38,11 @@ public class SecurityConfig {
     }
 
 
+    /**
+     * Возвращает кодировщик паролей на базе алгоритма BCrypt.
+     *
+     * @return экземпляр {@link BCryptPasswordEncoder}
+     */
     @Bean
     public PasswordEncoder getPasswordEncoder()
     {

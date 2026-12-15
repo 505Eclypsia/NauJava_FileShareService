@@ -10,11 +10,20 @@ import ru.Vlad.NauJava.repository.UserRepository;
 
 import java.time.Instant;
 
+/**
+ * Реализация {@link UserService}, обеспечивающая регистрацию пользователей и инициализацию администратора.
+ */
 @Service
 public class UserServiceImpl implements UserService {
     private UserRepository userRepository;
     private PasswordEncoder passwordEncoder;
 
+    /**
+     * Создаёт сервис управления пользователями.
+     *
+     * @param userRepository  репозиторий пользователей
+     * @param passwordEncoder кодировщик паролей BCrypt
+     */
     @Autowired
     public UserServiceImpl(UserRepository userRepository, PasswordEncoder passwordEncoder) {
         this.userRepository = userRepository;
@@ -37,6 +46,9 @@ public class UserServiceImpl implements UserService {
         return userRepository.findByUsername(username).orElse(null);
     }
 
+    /**
+     * Создаёт учётную запись администратора по умолчанию при первом запуске, если она отсутствует в БД.
+     */
     @PostConstruct
     public void initAdmin() {
         if (userRepository.findByUsername("admin").isEmpty()) {

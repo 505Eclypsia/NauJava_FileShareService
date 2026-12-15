@@ -1,14 +1,35 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org" lang="ru">
-  <head>
+<head>
+    <meta charset="UTF-8">
     <title>FileShareService</title>
-  </head>
-  <body>
-    <h1 id="title">FileShareService</h1>
-    <p>Вы вошли как <span id="username" th:text="${username}"></span></p>
-    <form th:action="@{/logout}" method="post">
-      <button id="logout" type="submit">Выйти</button>
-    </form>
-    <a th:href="@{/custom/packets/view/list}">Мои пакеты</a>
-  </body>
+</head>
+<body>
+<header>
+    <div>
+        <a th:href="@{/}" id="title">FileShareService</a>
+        <nav>
+            <a th:href="@{/}">Главная</a> |
+            <a th:href="@{/custom/packets/view/list}">Мои пакеты</a>
+        </nav>
+        <div>
+            <span>Вы вошли как <strong id="username" th:text="${username}"></strong></span>
+            <form th:action="@{/logout}" method="post">
+                <button id="logout" type="submit">Выйти</button>
+            </form>
+        </div>
+    </div>
+    <hr/>
+</header>
+
+<main>
+    <h1>Личный кабинет</h1>
+    <p>Создавайте пакеты, загружайте файлы до 50 МБ и управляйте содержимым хранилища.</p>
+    <div>
+        <a th:href="@{/custom/packets/view/list}">Перейти к моим пакетам</a>
+        <span th:if="${isAdmin}"> | <a th:href="@{/custom/reports/panel}">Отчёты администратора</a></span>
+        <span th:if="${isAdmin}"> | <a th:href="@{/swagger-ui/index.html}">Swagger UI</a></span>
+    </div>
+</main>
+</body>
 </html>

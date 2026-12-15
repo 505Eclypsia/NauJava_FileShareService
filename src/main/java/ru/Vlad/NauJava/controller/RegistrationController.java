@@ -9,16 +9,34 @@ import org.springframework.web.bind.annotation.RequestParam;
 import ru.Vlad.NauJava.entity.User;
 import ru.Vlad.NauJava.service.UserService;
 
+/**
+ * Контроллер публичной страницы регистрации новых пользователей.
+ */
 @Controller
 public class RegistrationController
 {
     @Autowired
     private UserService userService;
+
+    /**
+     * Отображает форму регистрации нового пользователя.
+     *
+     * @return имя шаблона {@code registration}
+     */
     @GetMapping("/registration")
     public String registration()
     {
         return "registration";
     }
+
+    /**
+     * Регистрирует нового пользователя и перенаправляет на страницу входа.
+     *
+     * @param username логин пользователя
+     * @param password пароль пользователя
+     * @param model    модель представления для отображения ошибок
+     * @return перенаправление на {@code /login} либо возврат формы с сообщением об ошибке
+     */
     @PostMapping("/registration")
     public String adduser(@RequestParam String username, @RequestParam String password, Model model)
     {

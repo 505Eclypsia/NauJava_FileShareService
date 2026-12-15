@@ -9,6 +9,8 @@ import org.springframework.dao.DataAccessResourceFailureException;
 import org.springframework.data.rest.webmvc.ResourceNotFoundException;
 import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.TransactionStatus;
+import ru.Vlad.NauJava.dao.PacketRepositoryCustom;
+import ru.Vlad.NauJava.dao.PacketRepositoryImpl;
 import ru.Vlad.NauJava.entity.FileItem;
 import ru.Vlad.NauJava.entity.Packet;
 import ru.Vlad.NauJava.entity.ShareLink;
@@ -27,15 +29,20 @@ public class PacketServiceTest {
     @Test
     void testCreatePacket() {
         PacketRepository mockPacketRepository = Mockito.mock(PacketRepository.class);
+        UserServiceImpl mockUserService = Mockito.mock(UserServiceImpl.class);
         PacketService packetService = new PacketServiceImpl(
                 null,
                 null,
                 mockPacketRepository,
-                null);
+                null,
+                null,
+                mockUserService);
 
         User user = new User();
-        user.setUsername("TestUser");
-        packetService.createPacket("TestPacket", user);
+        String username = "TestUser";
+        user.setUsername(username);
+        Mockito.when(mockUserService.findByUsername(username)).thenReturn(user);
+        packetService.createPacket("TestPacket", username);
 
         ArgumentCaptor<Packet> packetCaptor = ArgumentCaptor.forClass(Packet.class);
         Mockito.verify(mockPacketRepository).save(packetCaptor.capture());
@@ -57,7 +64,7 @@ public class PacketServiceTest {
 
         Mockito.when(mockPacketRepo.findById(42L)).thenReturn(Optional.empty());
 
-        PacketService packetService = new PacketServiceImpl(null, mockFileRepo, mockPacketRepo, mockTxManager);
+        PacketService packetService = new PacketServiceImpl(null, mockFileRepo, mockPacketRepo, null, mockTxManager, null);
 
         Assertions.assertThrows(IllegalArgumentException.class, () -> packetService.deletePacket(42L));
 
@@ -84,7 +91,7 @@ public class PacketServiceTest {
         Mockito.when(mockFileRepo.findByPacket(packet)).thenReturn(List.of(file1, file2));
         Mockito.when(mockShareLinkRepo.findByPacket(packet)).thenReturn(List.of(shareLink));
 
-        PacketService packetService = new PacketServiceImpl(mockShareLinkRepo, mockFileRepo, mockPacketRepo, mockTxManager);
+        PacketService packetService = new PacketServiceImpl(mockShareLinkRepo, mockFileRepo, mockPacketRepo, null, mockTxManager, null);
         packetService.deletePacket(1L);
 
         Mockito.verify(mockFileRepo).delete(file1);
@@ -112,7 +119,7 @@ public class PacketServiceTest {
         Mockito.doThrow(new DataAccessResourceFailureException("БД недоступна"))
                 .when(mockPacketRepo).delete(packet);
 
-        PacketService packetService = new PacketServiceImpl(mockShareLinkRepo, mockFileRepo, mockPacketRepo, mockTxManager);
+        PacketService packetService = new PacketServiceImpl(mockShareLinkRepo, mockFileRepo, mockPacketRepo, null, mockTxManager, null);
 
         Assertions.assertThrows(DataAccessException.class, () -> packetService.deletePacket(1L));
 
@@ -123,7 +130,7 @@ public class PacketServiceTest {
     @Test
     void testFindByShareLinkCodePositive() {
         PacketRepository mockPacketRepo = Mockito.mock(PacketRepository.class);
-        PacketServiceImpl packetService = new PacketServiceImpl(null, null, mockPacketRepo, null);
+        PacketServiceImpl packetService = new PacketServiceImpl(null, null, mockPacketRepo, null, null, null);
 
         Packet packet = new Packet();
         String code = "qwertyabc";
@@ -135,7 +142,7 @@ public class PacketServiceTest {
     @Test
     void testFindByShareLinkCodeNegative() {
         PacketRepository mockPacketRepo = Mockito.mock(PacketRepository.class);
-        PacketServiceImpl packetService = new PacketServiceImpl(null, null, mockPacketRepo, null);
+        PacketServiceImpl packetService = new PacketServiceImpl(null, null, mockPacketRepo, null, null, null);
 
         String code = "qwertyabc";
 
