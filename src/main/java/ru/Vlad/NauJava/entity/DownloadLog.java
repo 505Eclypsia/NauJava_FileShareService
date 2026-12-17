@@ -51,52 +51,92 @@ public class DownloadLog {
         this.shareLink = shareLink;
     }
 
-    /** @return идентификатор записи */
+    /**
+     * Возвращает идентификатор записи.
+     *
+     * @return идентификатор записи
+     */
     public Long getId() {
         return id;
     }
 
-    /** @param id идентификатор записи */
+    /**
+     * Устанавливает идентификатор записи.
+     *
+     * @param id идентификатор записи
+     */
     public void setId(Long id) {
         this.id = id;
     }
 
-    /** @return IP-адрес клиента */
+    /**
+     * Возвращает IP-адрес клиента.
+     *
+     * @return IP-адрес клиента
+     */
     public String getIpAdress() {
         return ipAdress;
     }
 
-    /** @param ipAdress IP-адрес клиента */
+    /**
+     * Устанавливает IP-адрес клиента.
+     *
+     * @param ipAdress IP-адрес клиента
+     */
     public void setIpAdress(String ipAdress) {
         this.ipAdress = ipAdress;
     }
 
-    /** @return заголовок User-Agent клиента */
+    /**
+     * Возвращает заголовок User-Agent клиента.
+     *
+     * @return заголовок User-Agent клиента
+     */
     public String getUserAgent() {
         return userAgent;
     }
 
-    /** @param userAgent заголовок User-Agent клиента */
+    /**
+     * Устанавливает заголовок User-Agent клиента.
+     *
+     * @param userAgent заголовок User-Agent клиента
+     */
     public void setUserAgent(String userAgent) {
         this.userAgent = userAgent;
     }
 
-    /** @return время скачивания */
+    /**
+     * Возвращает время скачивания.
+     *
+     * @return время скачивания
+     */
     public Instant getCreatedAt() {
         return createdAt;
     }
 
-    /** @param createdAt время скачивания */
+    /**
+     * Устанавливает время скачивания.
+     *
+     * @param createdAt время скачивания
+     */
     public void setCreatedAt(Instant createdAt) {
         this.createdAt = createdAt;
     }
 
-    /** @return ссылка доступа */
+    /**
+     * Возвращает ссылку доступа.
+     *
+     * @return ссылка доступа
+     */
     public ShareLink getShareLink() {
         return shareLink;
     }
 
-    /** @param shareLink ссылка доступа */
+    /**
+     * Устанавливает ссылку доступа.
+     *
+     * @param shareLink ссылка доступа
+     */
     public void setShareLink(ShareLink shareLink) {
         this.shareLink = shareLink;
     }

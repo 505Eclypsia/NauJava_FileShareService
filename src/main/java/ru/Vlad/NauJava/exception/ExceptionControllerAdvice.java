@@ -16,6 +16,12 @@ import org.springframework.web.method.annotation.MethodArgumentTypeMismatchExcep
 public class ExceptionControllerAdvice {
 
     /**
+     * Создаёт глобальный обработчик исключений.
+     */
+    public ExceptionControllerAdvice() {
+    }
+
+    /**
      * Обрабатывает неперехваченные внутренние ошибки сервера (HTTP 500).
      *
      * @param e возникшее исключение

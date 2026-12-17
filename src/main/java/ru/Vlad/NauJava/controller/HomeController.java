@@ -14,6 +14,12 @@ import java.security.Principal;
 public class HomeController {
 
     /**
+     * Создаёт контроллер главной страницы.
+     */
+    public HomeController() {
+    }
+
+    /**
      * Отображает главную страницу личного кабинета с учётом роли пользователя.
      *
      * @param model          модель представления

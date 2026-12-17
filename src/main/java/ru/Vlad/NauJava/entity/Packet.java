@@ -67,82 +67,146 @@ public class Packet {
         this.shareLinks = shareLinks;
     }
 
-    /** @return идентификатор пакета */
+    /**
+     * Возвращает идентификатор пакета.
+     *
+     * @return идентификатор пакета
+     */
     public Long getId() {
         return id;
     }
 
-    /** @param id идентификатор пакета */
+    /**
+     * Устанавливает идентификатор пакета.
+     *
+     * @param id идентификатор пакета
+     */
     public void setId(Long id) {
         this.id = id;
     }
 
-    /** @return название пакета */
+    /**
+     * Возвращает название пакета.
+     *
+     * @return название пакета
+     */
     public String getName() {
         return name;
     }
 
-    /** @param name название пакета */
+    /**
+     * Устанавливает название пакета.
+     *
+     * @param name название пакета
+     */
     public void setName(String name) {
         this.name = name;
     }
 
-    /** @return UUID каталога хранения */
+    /**
+     * Возвращает UUID каталога хранения.
+     *
+     * @return UUID каталога хранения
+     */
     public UUID getStorageUUID() {
         return storageUUID;
     }
 
-    /** @param storageUUID UUID каталога хранения */
+    /**
+     * Устанавливает UUID каталога хранения.
+     *
+     * @param storageUUID UUID каталога хранения
+     */
     public void setStorageUUID(UUID storageUUID) {
         this.storageUUID = storageUUID;
     }
 
-    /** @return время последнего изменения */
+    /**
+     * Возвращает время последнего изменения.
+     *
+     * @return время последнего изменения
+     */
     public Instant getChangedAt() {
         return changedAt;
     }
 
-    /** @param changedAt время последнего изменения */
+    /**
+     * Устанавливает время последнего изменения.
+     *
+     * @param changedAt время последнего изменения
+     */
     public void setChangedAt(Instant changedAt) {
         this.changedAt = changedAt;
     }
 
-    /** @return время создания пакета */
+    /**
+     * Возвращает время создания пакета.
+     *
+     * @return время создания пакета
+     */
     public Instant getCreatedAt() {
         return createdAt;
     }
 
-    /** @param createdAt время создания пакета */
+    /**
+     * Устанавливает время создания пакета.
+     *
+     * @param createdAt время создания пакета
+     */
     public void setCreatedAt(Instant createdAt) {
         this.createdAt = createdAt;
     }
 
-    /** @return владелец пакета */
+    /**
+     * Возвращает владельца пакета.
+     *
+     * @return владелец пакета
+     */
     public User getOwner() {
         return owner;
     }
 
-    /** @param owner владелец пакета */
+    /**
+     * Устанавливает владельца пакета.
+     *
+     * @param owner владелец пакета
+     */
     public void setOwner(User owner) {
         this.owner = owner;
     }
 
-    /** @return список файлов в пакете */
+    /**
+     * Возвращает список файлов в пакете.
+     *
+     * @return список файлов в пакете
+     */
     public List<FileItem> getFiles() {
         return files;
     }
 
-    /** @param files список файлов в пакете */
+    /**
+     * Устанавливает список файлов в пакете.
+     *
+     * @param files список файлов в пакете
+     */
     public void setFiles(List<FileItem> files) {
         this.files = files;
     }
 
-    /** @return список ссылок доступа пакета */
+    /**
+     * Возвращает список ссылок доступа пакета.
+     *
+     * @return список ссылок доступа пакета
+     */
     public List<ShareLink> getShareLinks() {
         return shareLinks;
     }
 
-    /** @param shareLinks список ссылок доступа пакета */
+    /**
+     * Устанавливает список ссылок доступа пакета.
+     *
+     * @param shareLinks список ссылок доступа пакета
+     */
     public void setShareLinks(List<ShareLink> shareLinks) {
         this.shareLinks = shareLinks;
     }

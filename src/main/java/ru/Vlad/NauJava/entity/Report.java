@@ -32,32 +32,56 @@ public class Report {
         this.status = status;
     }
 
-    /** @return идентификатор отчёта */
+    /**
+     * Возвращает идентификатор отчёта.
+     *
+     * @return идентификатор отчёта
+     */
     public Long getId() {
         return id;
     }
 
-    /** @param id идентификатор отчёта */
+    /**
+     * Устанавливает идентификатор отчёта.
+     *
+     * @param id идентификатор отчёта
+     */
     public void setId(Long id) {
         this.id = id;
     }
 
-    /** @return статус формирования отчёта */
+    /**
+     * Возвращает статус формирования отчёта.
+     *
+     * @return статус формирования отчёта
+     */
     public ReportStatus getStatus() {
         return status;
     }
 
-    /** @param status статус формирования отчёта */
+    /**
+     * Устанавливает статус формирования отчёта.
+     *
+     * @param status статус формирования отчёта
+     */
     public void setStatus(ReportStatus status) {
         this.status = status;
     }
 
-    /** @return HTML-содержимое отчёта */
+    /**
+     * Возвращает HTML-содержимое отчёта.
+     *
+     * @return HTML-содержимое отчёта
+     */
     public String getContent() {
         return content;
     }
 
-    /** @param content HTML-содержимое отчёта */
+    /**
+     * Устанавливает HTML-содержимое отчёта.
+     *
+     * @param content HTML-содержимое отчёта
+     */
     public void setContent(String content) {
         this.content = content;
     }

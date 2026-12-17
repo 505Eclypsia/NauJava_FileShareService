@@ -50,57 +50,101 @@ public class FileItem {
         this.createdAt = createdAt;
     }
 
-    /** @return идентификатор файла */
+    /**
+     * Возвращает идентификатор файла.
+     *
+     * @return идентификатор файла
+     */
     public Long getId() {
         return id;
     }
 
-    /** @param id идентификатор файла */
+    /**
+     * Устанавливает идентификатор файла.
+     *
+     * @param id идентификатор файла
+     */
     public void setId(Long id) {
         this.id = id;
     }
 
-    /** @return имя файла */
+    /**
+     * Возвращает имя файла.
+     *
+     * @return имя файла
+     */
     public String getName() {
         return name;
     }
 
-    /** @param name имя файла */
+    /**
+     * Устанавливает имя файла.
+     *
+     * @param name имя файла
+     */
     public void setName(String name) {
         this.name = name;
     }
 
-    /** @return размер файла в байтах */
+    /**
+     * Возвращает размер файла в байтах.
+     *
+     * @return размер файла в байтах
+     */
     public Long getSizeBytes() {
         return sizeBytes;
     }
 
-    /** @param sizeBytes размер файла в байтах */
+    /**
+     * Устанавливает размер файла в байтах.
+     *
+     * @param sizeBytes размер файла в байтах
+     */
     public void setSizeBytes(Long sizeBytes) {
         this.sizeBytes = sizeBytes;
     }
 
-    /** @return время загрузки файла */
+    /**
+     * Возвращает время загрузки файла.
+     *
+     * @return время загрузки файла
+     */
     public Instant getCreatedAt() {
         return createdAt;
     }
 
-    /** @param createdAt время загрузки файла */
+    /**
+     * Устанавливает время загрузки файла.
+     *
+     * @param createdAt время загрузки файла
+     */
     public void setCreatedAt(Instant createdAt) {
         this.createdAt = createdAt;
     }
 
-    /** @return пакет, к которому относится файл */
+    /**
+     * Возвращает пакет, к которому относится файл.
+     *
+     * @return пакет, к которому относится файл
+     */
     public Packet getPacket() {
         return packet;
     }
 
-    /** @param packet пакет, к которому относится файл */
+    /**
+     * Устанавливает пакет, к которому относится файл.
+     *
+     * @param packet пакет, к которому относится файл
+     */
     public void setPacket(Packet packet) {
         this.packet = packet;
     }
 
-    /** @return строковое представление файла */
+    /**
+     * Возвращает строковое представление файла.
+     *
+     * @return строковое представление файла
+     */
     @Override
     public String toString() {
         return "Файл [ID: " + id +

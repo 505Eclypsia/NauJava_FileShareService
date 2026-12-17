@@ -15,8 +15,25 @@ import ru.Vlad.NauJava.service.UserService;
 @Controller
 public class RegistrationController
 {
+    /**
+     * Создаёт контроллер регистрации пользователей.
+     */
+    public RegistrationController() {
+    }
+
     @Autowired
     private UserService userService;
+
+    /**
+     * Отображает страницу входа в систему.
+     *
+     * @return имя шаблона {@code login}
+     */
+    @GetMapping("/login")
+    public String login()
+    {
+        return "login";
+    }
 
     /**
      * Отображает форму регистрации нового пользователя.
@@ -35,7 +52,7 @@ public class RegistrationController
      * @param username логин пользователя
      * @param password пароль пользователя
      * @param model    модель представления для отображения ошибок
-     * @return перенаправление на {@code /login} либо возврат формы с сообщением об ошибке
+     * @return перенаправление на {@code /login?registered} либо возврат формы с сообщением об ошибке
      */
     @PostMapping("/registration")
     public String adduser(@RequestParam String username, @RequestParam String password, Model model)
@@ -43,7 +60,7 @@ public class RegistrationController
         try
         {
             userService.addUser(username, password);
-            return "redirect:/login";
+            return "redirect:/login?registered";
         }
         catch (Exception ex)
         {

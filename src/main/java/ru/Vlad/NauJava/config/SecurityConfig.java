@@ -18,6 +18,12 @@ import org.springframework.security.web.SecurityFilterChain;
 public class SecurityConfig {
 
     /**
+     * Создаёт экземпляр конфигурации безопасности.
+     */
+    public SecurityConfig() {
+    }
+
+    /**
      * Настраивает цепочку фильтров безопасности HTTP-запросов.
      *
      * @param http объект конфигурации безопасности HTTP
@@ -30,9 +36,11 @@ public class SecurityConfig {
         http.csrf(csrf -> csrf.disable()).authorizeHttpRequests((authz) -> authz
                         .requestMatchers("/registration", "/login", "/logout", "/css/**", "/share/**")
                         .permitAll()
-                        .requestMatchers("/swagger-ui/**", "/v3/api-docs/**", "/custom/reports/**").hasRole("ADMIN")
+                        .requestMatchers("/swagger-ui/**", "/v3/api-docs/**", "/custom/reports/**", "/javadoc", "/javadoc/**").hasRole("ADMIN")
                         .anyRequest().authenticated())
-                .formLogin(Customizer.withDefaults())
+                .formLogin(form -> form
+                        .loginPage("/login")
+                        .permitAll())
                 .httpBasic(Customizer.withDefaults());
         return http.build();
     }

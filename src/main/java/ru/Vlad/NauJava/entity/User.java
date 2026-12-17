@@ -58,62 +58,110 @@ public class User {
         this.packets = packets;
     }
 
-    /** @return идентификатор пользователя */
+    /**
+     * Возвращает идентификатор пользователя.
+     *
+     * @return идентификатор пользователя
+     */
     public Long getId() {
         return id;
     }
 
-    /** @param id идентификатор пользователя */
+    /**
+     * Устанавливает идентификатор пользователя.
+     *
+     * @param id идентификатор пользователя
+     */
     public void setId(Long id) {
         this.id = id;
     }
 
-    /** @return логин пользователя */
+    /**
+     * Возвращает логин пользователя.
+     *
+     * @return логин пользователя
+     */
     public String getUsername() {
         return username;
     }
 
-    /** @param username логин пользователя */
+    /**
+     * Устанавливает логин пользователя.
+     *
+     * @param username логин пользователя
+     */
     public void setUsername(String username) {
         this.username = username;
     }
 
-    /** @return хэш пароля */
+    /**
+     * Возвращает хэш пароля.
+     *
+     * @return хэш пароля
+     */
     public String getPassword() {
         return passwordHash;
     }
 
-    /** @param passwordHash хэш пароля */
+    /**
+     * Устанавливает хэш пароля.
+     *
+     * @param passwordHash хэш пароля
+     */
     public void setPassword(String passwordHash) {
         this.passwordHash = passwordHash;
     }
 
-    /** @return дата и время регистрации */
+    /**
+     * Возвращает дату и время регистрации.
+     *
+     * @return дата и время регистрации
+     */
     public Instant getCreatedAt() {
         return createdAt;
     }
 
-    /** @param createdAt дата и время регистрации */
+    /**
+     * Устанавливает дату и время регистрации.
+     *
+     * @param createdAt дата и время регистрации
+     */
     public void setCreatedAt(Instant createdAt) {
         this.createdAt = createdAt;
     }
 
-    /** @return список пакетов пользователя */
+    /**
+     * Возвращает список пакетов пользователя.
+     *
+     * @return список пакетов пользователя
+     */
     public List<Packet> getPackets() {
         return packets;
     }
 
-    /** @param packets список пакетов пользователя */
+    /**
+     * Устанавливает список пакетов пользователя.
+     *
+     * @param packets список пакетов пользователя
+     */
     public void setPackets(List<Packet> packets) {
         this.packets = packets;
     }
 
-    /** @return роль пользователя */
+    /**
+     * Возвращает роль пользователя.
+     *
+     * @return роль пользователя
+     */
     public Role getRole() {
         return role;
     }
 
-    /** @param role роль пользователя */
+    /**
+     * Устанавливает роль пользователя.
+     *
+     * @param role роль пользователя
+     */
     public void setRole(Role role) {
         this.role = role;
     }

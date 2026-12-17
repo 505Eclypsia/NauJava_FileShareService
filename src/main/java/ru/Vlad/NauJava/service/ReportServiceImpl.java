@@ -72,7 +72,11 @@ public class ReportServiceImpl implements ReportService {
 
     @Override
     public void generateReportAsync(Long reportId) {
-        CompletableFuture.runAsync(() -> generateReportContent(reportId));
+        CompletableFuture.runAsync(() -> generateReportContent(reportId), task -> {
+            Thread thread = new Thread(task, "report-async-" + reportId);
+            thread.setDaemon(true);
+            thread.start();
+        });
     }
 
     /**
@@ -81,6 +85,10 @@ public class ReportServiceImpl implements ReportService {
      * @param reportId идентификатор отчёта
      */
     protected void generateReportContent(Long reportId) {
+        Thread currentThread = Thread.currentThread();
+        ClassLoader previousClassLoader = currentThread.getContextClassLoader();
+        currentThread.setContextClassLoader(ReportServiceImpl.class.getClassLoader());
+
         long totalStartTime = System.currentTimeMillis();
 
         AtomicLong userCount = new AtomicLong();
@@ -164,6 +172,8 @@ public class ReportServiceImpl implements ReportService {
                 report.setContent("Ошибка при генерации: " + ex.getMessage());
                 reportRepository.save(report);
             }
+        } finally {
+            currentThread.setContextClassLoader(previousClassLoader);
         }
     }
 

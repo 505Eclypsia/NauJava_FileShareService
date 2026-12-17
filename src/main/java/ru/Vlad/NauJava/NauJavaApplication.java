@@ -10,6 +10,12 @@ import org.springframework.boot.autoconfigure.SpringBootApplication;
 public class NauJavaApplication {
 
 	/**
+	 * Создаёт экземпляр главного класса приложения.
+	 */
+	public NauJavaApplication() {
+	}
+
+	/**
 	 * Точка входа в приложение.
 	 *
 	 * @param args аргументы командной строки

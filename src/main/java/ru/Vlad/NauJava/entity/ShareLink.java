@@ -62,72 +62,128 @@ public class ShareLink {
         this.downloadLogs = downloadLogs;
     }
 
-    /** @return идентификатор ссылки */
+    /**
+     * Возвращает идентификатор ссылки.
+     *
+     * @return идентификатор ссылки
+     */
     public Long getId() {
         return id;
     }
 
-    /** @param id идентификатор ссылки */
+    /**
+     * Устанавливает идентификатор ссылки.
+     *
+     * @param id идентификатор ссылки
+     */
     public void setId(Long id) {
         this.id = id;
     }
 
-    /** @return уникальный код ссылки */
+    /**
+     * Возвращает уникальный код ссылки.
+     *
+     * @return уникальный код ссылки
+     */
     public String getCode() {
         return code;
     }
 
-    /** @param code уникальный код ссылки */
+    /**
+     * Устанавливает уникальный код ссылки.
+     *
+     * @param code уникальный код ссылки
+     */
     public void setCode(String code) {
         this.code = code;
     }
 
-    /** @return лимит скачиваний или {@code null}, если без лимита */
+    /**
+     * Возвращает лимит скачиваний.
+     *
+     * @return лимит скачиваний или {@code null}, если без лимита
+     */
     public Integer getMaxDownloads() {
         return maxDownloads;
     }
 
-    /** @param maxDownloads лимит скачиваний или {@code null} */
+    /**
+     * Устанавливает лимит скачиваний.
+     *
+     * @param maxDownloads лимит скачиваний или {@code null}
+     */
     public void setMaxDownloads(Integer maxDownloads) {
         this.maxDownloads = maxDownloads;
     }
 
-    /** @return дата окончания действия или {@code null}, если бессрочная */
+    /**
+     * Возвращает дату окончания действия ссылки.
+     *
+     * @return дата окончания действия или {@code null}, если бессрочная
+     */
     public Instant getExpiresAt() {
         return expiresAt;
     }
 
-    /** @param expiresAt дата окончания действия или {@code null} */
+    /**
+     * Устанавливает дату окончания действия ссылки.
+     *
+     * @param expiresAt дата окончания действия или {@code null}
+     */
     public void setExpiresAt(Instant expiresAt) {
         this.expiresAt = expiresAt;
     }
 
-    /** @return время создания ссылки */
+    /**
+     * Возвращает время создания ссылки.
+     *
+     * @return время создания ссылки
+     */
     public Instant getCreatedAt() {
         return createdAt;
     }
 
-    /** @param createdAt время создания ссылки */
+    /**
+     * Устанавливает время создания ссылки.
+     *
+     * @param createdAt время создания ссылки
+     */
     public void setCreatedAt(Instant createdAt) {
         this.createdAt = createdAt;
     }
 
-    /** @return пакет, на который ведёт ссылка */
+    /**
+     * Возвращает пакет, на который ведёт ссылка.
+     *
+     * @return пакет, на который ведёт ссылка
+     */
     public Packet getPacket() {
         return packet;
     }
 
-    /** @param packet пакет, на который ведёт ссылка */
+    /**
+     * Устанавливает пакет, на который ведёт ссылка.
+     *
+     * @param packet пакет, на который ведёт ссылка
+     */
     public void setPacket(Packet packet) {
         this.packet = packet;
     }
 
-    /** @return список записей журнала скачиваний */
+    /**
+     * Возвращает список записей журнала скачиваний.
+     *
+     * @return список записей журнала скачиваний
+     */
     public List<DownloadLog> getDownloadLogs() {
         return downloadLogs;
     }
 
-    /** @param downloadLogs список записей журнала скачиваний */
+    /**
+     * Устанавливает список записей журнала скачиваний.
+     *
+     * @param downloadLogs список записей журнала скачиваний
+     */
     public void setDownloadLogs(List<DownloadLog> downloadLogs) {
         this.downloadLogs = downloadLogs;
     }

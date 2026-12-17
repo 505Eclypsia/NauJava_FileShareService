@@ -11,15 +11,24 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Lazy;
 import org.springframework.context.annotation.Scope;
+import org.springframework.web.servlet.config.annotation.ResourceHandlerRegistry;
+import org.springframework.web.servlet.config.annotation.ViewControllerRegistry;
+import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 //import ru.Vlad.NauJava.command.CommandProcessor;
 import ru.Vlad.NauJava.entity.FileItem;
 
 
 /**
- * Конфигурация метаданных приложения и вспомогательных бинов.
+ * Конфигурация метаданных приложения, раздачи Javadoc и вспомогательных бинов.
  */
 @Configuration
-public class Config {
+public class Config implements WebMvcConfigurer {
+    /**
+     * Создаёт экземпляр конфигурации приложения.
+     */
+    public Config() {
+    }
+
     @org.springframework.beans.factory.annotation.Value("${app.name}")
     private String appName;
 
@@ -53,5 +62,31 @@ public class Config {
     @Scope(value = BeanDefinition.SCOPE_SINGLETON)
     public List<FileItem> fileContainer() {
         return new ArrayList<>();
+    }
+
+    /**
+     * Подключает статическую раздачу сгенерированной документации Javadoc по пути {@code /javadoc/**}.
+     *
+     * @param registry реестр обработчиков статических ресурсов
+     */
+    @Override
+    public void addResourceHandlers(ResourceHandlerRegistry registry) {
+        registry.addResourceHandler("/javadoc/**")
+                .addResourceLocations(
+                        "file:target/reports/apidocs/",
+                        "file:target/site/apidocs/",
+                        "classpath:/static/javadoc/"
+                );
+    }
+
+    /**
+     * Перенаправляет запросы к корневому пути {@code /javadoc} на {@code /javadoc/index.html}.
+     *
+     * @param registry реестр контроллеров представлений
+     */
+    @Override
+    public void addViewControllers(ViewControllerRegistry registry) {
+        registry.addRedirectViewController("/javadoc", "/javadoc/index.html");
+        registry.addRedirectViewController("/javadoc/", "/javadoc/index.html");
     }
 }
