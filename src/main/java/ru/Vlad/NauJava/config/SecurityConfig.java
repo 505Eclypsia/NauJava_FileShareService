@@ -34,9 +34,9 @@ public class SecurityConfig {
     public SecurityFilterChain filterChain(HttpSecurity http) throws Exception
     {
         http.csrf(csrf -> csrf.disable()).authorizeHttpRequests((authz) -> authz
-                        .requestMatchers("/registration", "/login", "/logout", "/css/**", "/share/**")
+                        .requestMatchers("/registration", "/login", "/logout", "/css/**", "/share/**", "/actuator/health")
                         .permitAll()
-                        .requestMatchers("/swagger-ui/**", "/v3/api-docs/**", "/custom/reports/**", "/javadoc", "/javadoc/**").hasRole("ADMIN")
+                        .requestMatchers("/swagger-ui/**", "/v3/api-docs/**", "/custom/reports/**", "/javadoc", "/javadoc/**", "/actuator/**").hasRole("ADMIN")
                         .anyRequest().authenticated())
                 .formLogin(form -> form
                         .loginPage("/login")

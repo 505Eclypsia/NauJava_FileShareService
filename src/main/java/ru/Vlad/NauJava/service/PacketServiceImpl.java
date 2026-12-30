@@ -37,6 +37,7 @@ public class PacketServiceImpl implements PacketService{
     private final PacketRepositoryCustom packetRepositoryCustom;
     private final PlatformTransactionManager transactionManager;
     private final UserServiceImpl userService;
+    private final DownloadLogStorage downloadLogStorage;
 
     @Value("${app.storage.path:uploads}")
     private String storagePath = "uploads";
@@ -51,19 +52,41 @@ public class PacketServiceImpl implements PacketService{
      * @param transactionManager     менеджер транзакций для каскадного удаления
      * @param userService            сервис пользователей
      */
+    public PacketServiceImpl(ShareLinkRepository shareLinkRepository,
+                             FileRepository fileRepository,
+                             PacketRepository packetRepository,
+                             PacketRepositoryCustom packetRepositoryCustom,
+                             PlatformTransactionManager transactionManager,
+                             UserServiceImpl userService) {
+        this(shareLinkRepository, fileRepository, packetRepository, packetRepositoryCustom, transactionManager, userService, null);
+    }
+
+    /**
+     * Создаёт сервис управления пакетами файлов с очисткой облачного журнала скачиваний.
+     *
+     * @param shareLinkRepository    репозиторий ссылок доступа
+     * @param fileRepository         репозиторий файлов
+     * @param packetRepository       репозиторий пакетов
+     * @param packetRepositoryCustom пользовательский DAO-репозиторий пакетов
+     * @param transactionManager     менеджер транзакций для каскадного удаления
+     * @param userService            сервис пользователей
+     * @param downloadLogStorage     хранилище журнала скачиваний
+     */
     @Autowired
     public PacketServiceImpl(ShareLinkRepository shareLinkRepository,
                              FileRepository fileRepository,
                              PacketRepository packetRepository,
                              PacketRepositoryCustom packetRepositoryCustom,
                              PlatformTransactionManager transactionManager,
-                             UserServiceImpl userService){
+                             UserServiceImpl userService,
+                             DownloadLogStorage downloadLogStorage) {
         this.shareLinkRepository = shareLinkRepository;
         this.fileRepository = fileRepository;
         this.packetRepository = packetRepository;
         this.packetRepositoryCustom = packetRepositoryCustom;
         this.transactionManager = transactionManager;
         this.userService = userService;
+        this.downloadLogStorage = downloadLogStorage;
     }
 
     @Override
@@ -115,6 +138,7 @@ public class PacketServiceImpl implements PacketService{
     public void deletePacket(Long id) {
         TransactionStatus status = transactionManager.getTransaction(new DefaultTransactionDefinition());
         UUID storageUUID;
+        List<Long> deletedLinkIds = List.of();
         try
         {
             Packet packet = packetRepository.findById(id).orElseThrow(() -> new IllegalArgumentException("Пакет с id " + id + " не найден"));
@@ -126,6 +150,10 @@ public class PacketServiceImpl implements PacketService{
             }
 
             List<ShareLink> shareLinks = shareLinkRepository.findByPacket(packet);
+            deletedLinkIds = shareLinks.stream()
+                    .map(ShareLink::getId)
+                    .filter(java.util.Objects::nonNull)
+                    .toList();
             for (ShareLink shareLink : shareLinks){
                 shareLinkRepository.delete(shareLink);
             }
@@ -137,6 +165,12 @@ public class PacketServiceImpl implements PacketService{
         {
             transactionManager.rollback(status);
             throw ex;
+        }
+
+        if (downloadLogStorage != null) {
+            for (Long linkId : deletedLinkIds) {
+                downloadLogStorage.deleteByShareLinkId(linkId);
+            }
         }
 
         if (storageUUID != null) {

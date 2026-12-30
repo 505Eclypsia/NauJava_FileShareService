@@ -4,7 +4,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.rest.webmvc.ResourceNotFoundException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import ru.Vlad.NauJava.entity.DownloadLog;
 import ru.Vlad.NauJava.entity.FileItem;
 import ru.Vlad.NauJava.entity.Packet;
 import ru.Vlad.NauJava.entity.ShareLink;
@@ -19,7 +18,7 @@ import java.util.List;
 import java.util.UUID;
 
 /**
- * Реализация {@link ShareLinkService} для генерации кодов доступа, контроля ограничений и записи {@link DownloadLog}.
+ * Реализация {@link ShareLinkService} для генерации кодов доступа, контроля ограничений и записи журнала скачиваний.
  */
 @Service
 public class ShareLinkServiceImpl implements ShareLinkService {
@@ -34,27 +33,47 @@ public class ShareLinkServiceImpl implements ShareLinkService {
     private static final SecureRandom RANDOM = new SecureRandom();
 
     private final ShareLinkRepository shareLinkRepository;
-    private final DownloadLogRepository downloadLogRepository;
+    private final DownloadLogStorage downloadLogStorage;
     private final FileRepository fileRepository;
     private final PacketService packetService;
 
     /**
-     * Создаёт сервис управления публичными ссылками.
+     * Создаёт сервис управления публичными ссылками с абстракцией хранилища журнала скачиваний.
+     *
+     * @param shareLinkRepository приватный репозиторий ссылок доступа
+     * @param downloadLogStorage  хранилище журнала скачиваний (PostgreSQL или Serverless YDB)
+     * @param fileRepository      репозиторий файлов
+     * @param packetService       сервис пакетов
+     */
+    @Autowired
+    public ShareLinkServiceImpl(ShareLinkRepository shareLinkRepository,
+                                DownloadLogStorage downloadLogStorage,
+                                FileRepository fileRepository,
+                                PacketService packetService) {
+        this.shareLinkRepository = shareLinkRepository;
+        this.downloadLogStorage = downloadLogStorage;
+        this.fileRepository = fileRepository;
+        this.packetService = packetService;
+    }
+
+    /**
+     * Создаёт сервис управления публичными ссылками на базе JPA-репозитория журнала скачиваний.
      *
      * @param shareLinkRepository   репозиторий ссылок доступа
-     * @param downloadLogRepository репозиторий журнала загрузок
+     * @param downloadLogRepository JPA-репозиторий журнала загрузок
      * @param fileRepository        репозиторий файлов
      * @param packetService         сервис пакетов
      */
-    @Autowired
     public ShareLinkServiceImpl(ShareLinkRepository shareLinkRepository,
                                 DownloadLogRepository downloadLogRepository,
                                 FileRepository fileRepository,
                                 PacketService packetService) {
-        this.shareLinkRepository = shareLinkRepository;
-        this.downloadLogRepository = downloadLogRepository;
-        this.fileRepository = fileRepository;
-        this.packetService = packetService;
+        this(
+                shareLinkRepository,
+                new DownloadLogStorageImpl(downloadLogRepository, "", "download_logs_ydb"),
+                fileRepository,
+                packetService
+        );
     }
 
     @Override
@@ -90,6 +109,7 @@ public class ShareLinkServiceImpl implements ShareLinkService {
             packet.getShareLinks().removeIf(link -> link.getId().equals(linkId));
         }
         shareLinkRepository.delete(shareLink);
+        downloadLogStorage.deleteByShareLinkId(linkId);
     }
 
     @Override
@@ -132,23 +152,18 @@ public class ShareLinkServiceImpl implements ShareLinkService {
             throw new ResourceNotFoundException("Срок действия ссылки истёк.");
         }
 
-        long currentDownloads = downloadLogRepository.countByShareLink(shareLink);
+        long currentDownloads = downloadLogStorage.countByShareLink(shareLink);
         if (shareLink.getMaxDownloads() != null && currentDownloads >= shareLink.getMaxDownloads()) {
             throw new ResourceNotFoundException("Лимит скачиваний по ссылке исчерпан.");
         }
 
-        DownloadLog log = new DownloadLog();
-        log.setShareLink(shareLink);
-        log.setCreatedAt(now);
-        log.setIpAdress(truncate(ipAddress, 255));
-        log.setUserAgent(truncate(userAgent, 255));
-        downloadLogRepository.save(log);
+        downloadLogStorage.save(shareLink, truncate(ipAddress, 255), truncate(userAgent, 255), now);
 
         return shareLink.getPacket();
     }
 
     private ShareLinkInfo toInfo(ShareLink link, Instant now) {
-        long count = downloadLogRepository.countByShareLink(link);
+        long count = downloadLogStorage.countByShareLink(link);
         boolean expired = link.getExpiresAt() != null && !link.getExpiresAt().isAfter(now);
         boolean exhausted = link.getMaxDownloads() != null && count >= link.getMaxDownloads();
 

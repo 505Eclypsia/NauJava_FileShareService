@@ -4,7 +4,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.thymeleaf.TemplateEngine;
 import org.thymeleaf.context.Context;
-import ru.Vlad.NauJava.entity.DownloadLog;
 import ru.Vlad.NauJava.entity.Packet;
 import ru.Vlad.NauJava.entity.Report;
 import ru.Vlad.NauJava.entity.ReportStatus;
@@ -38,11 +37,33 @@ public class ReportServiceImpl implements ReportService {
     private final ReportRepository reportRepository;
     private final UserRepository userRepository;
     private final PacketRepository packetRepository;
-    private final DownloadLogRepository downloadLogRepository;
+    private final DownloadLogStorage downloadLogStorage;
     private final TemplateEngine templateEngine;
 
     /**
-     * Создаёт экземпляр сервиса отчётов.
+     * Создаёт экземпляр сервиса отчётов с хранилищем журнала скачиваний.
+     *
+     * @param reportRepository   репозиторий отчётов
+     * @param userRepository     репозиторий пользователей
+     * @param packetRepository   репозиторий пакетов
+     * @param downloadLogStorage хранилище журнала скачиваний (PostgreSQL или Serverless YDB)
+     * @param templateEngine     шаблонизатор Thymeleaf для рендеринга HTML-отчёта
+     */
+    @Autowired
+    public ReportServiceImpl(ReportRepository reportRepository,
+                             UserRepository userRepository,
+                             PacketRepository packetRepository,
+                             DownloadLogStorage downloadLogStorage,
+                             TemplateEngine templateEngine) {
+        this.reportRepository = reportRepository;
+        this.userRepository = userRepository;
+        this.packetRepository = packetRepository;
+        this.downloadLogStorage = downloadLogStorage;
+        this.templateEngine = templateEngine;
+    }
+
+    /**
+     * Создаёт экземпляр сервиса отчётов с локальным JPA-репозиторием журнала скачиваний.
      *
      * @param reportRepository      репозиторий отчётов
      * @param userRepository        репозиторий пользователей
@@ -50,17 +71,18 @@ public class ReportServiceImpl implements ReportService {
      * @param downloadLogRepository репозиторий журнала скачиваний
      * @param templateEngine        шаблонизатор Thymeleaf для рендеринга HTML-отчёта
      */
-    @Autowired
     public ReportServiceImpl(ReportRepository reportRepository,
                              UserRepository userRepository,
                              PacketRepository packetRepository,
                              DownloadLogRepository downloadLogRepository,
                              TemplateEngine templateEngine) {
-        this.reportRepository = reportRepository;
-        this.userRepository = userRepository;
-        this.packetRepository = packetRepository;
-        this.downloadLogRepository = downloadLogRepository;
-        this.templateEngine = templateEngine;
+        this(
+                reportRepository,
+                userRepository,
+                packetRepository,
+                new DownloadLogStorageImpl(downloadLogRepository, "", "download_logs_ydb"),
+                templateEngine
+        );
     }
 
     @Override
@@ -121,9 +143,9 @@ public class ReportServiceImpl implements ReportService {
                 long totalDownloads = 0L;
                 Map<String, Long> browserCounts = new HashMap<>();
 
-                for (DownloadLog log : downloadLogRepository.findAll()) {
+                for (String userAgent : downloadLogStorage.findAllUserAgents()) {
                     totalDownloads++;
-                    String browser = detectBrowser(log.getUserAgent());
+                    String browser = detectBrowser(userAgent);
                     browserCounts.merge(browser, 1L, Long::sum);
                 }
 

@@ -1,0 +1,10 @@
+# Скопируйте в group_vars/all.yml и заполните реальными значениями перед запуском Ansible
+app_dir: /opt/fileshare
+# Значение получите командой: terraform -chdir=../terraform output -raw artifacts_bucket_name
+artifacts_bucket_name: "fileshare-static-css-unique-name-artifacts"
+app_jar_key: "releases/app.jar"
+postgres_user: postgres
+postgres_password: "CHANGE_ME_STRONG_PASSWORD"
+# Значение получите командой: terraform -chdir=../terraform output -raw ydb_jdbc_url
+ydb_jdbc_url: "jdbc:ydb:grpcs://ydb.serverless.yandexcloud.net:2135/ru-central1/b1g.../etn...?useMetadata=true"
+ydb_table_name: "download_logs_ydb"

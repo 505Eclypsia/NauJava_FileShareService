@@ -1,0 +1,142 @@
+---
+- name: Deploy FileShareService (JRE runtime + PostgreSQL) using JAR from Object Storage
+  hosts: app_vm
+  become: true
+
+  tasks:
+    - name: Install base packages for Docker repository
+      ansible.builtin.apt:
+        name:
+          - ca-certificates
+          - curl
+          - gnupg
+        state: present
+        update_cache: true
+
+    - name: Ensure apt keyrings directory exists
+      ansible.builtin.file:
+        path: /etc/apt/keyrings
+        state: directory
+        mode: "0755"
+
+    - name: Download Docker official GPG key
+      ansible.builtin.get_url:
+        url: https://download.docker.com/linux/ubuntu/gpg
+        dest: /etc/apt/keyrings/docker.asc
+        mode: "0644"
+
+    - name: Configure Docker apt repository
+      ansible.builtin.apt_repository:
+        repo: >-
+          deb [arch={{ 'amd64' if ansible_architecture == 'x86_64' else 'arm64' }}
+          signed-by=/etc/apt/keyrings/docker.asc]
+          https://download.docker.com/linux/ubuntu
+          {{ ansible_distribution_release }} stable
+        filename: docker
+        state: present
+
+    - name: Install Docker Engine and Docker Compose plugin
+      ansible.builtin.apt:
+        name:
+          - docker-ce
+          - docker-ce-cli
+          - containerd.io
+          - docker-buildx-plugin
+          - docker-compose-plugin
+        state: present
+        update_cache: true
+
+    - name: Ensure Docker service is started and enabled
+      ansible.builtin.systemd:
+        name: docker
+        state: started
+        enabled: true
+
+    - name: Add admin user to docker group
+      ansible.builtin.user:
+        name: "{{ ansible_user }}"
+        groups: docker
+        append: true
+
+    - name: Ensure application directory exists
+      ansible.builtin.file:
+        path: "{{ app_dir }}"
+        state: directory
+        owner: "{{ ansible_user }}"
+        group: "{{ ansible_user }}"
+        mode: "0755"
+
+    - name: Fetch IAM token from VM metadata service
+      ansible.builtin.uri:
+        url: http://169.254.169.254/computeMetadata/v1/instance/service-accounts/default/token
+        headers:
+          Metadata-Flavor: Google
+        return_content: true
+      register: vm_metadata_token
+      no_log: true
+
+    - name: Download prebuilt app.jar from private Object Storage bucket
+      ansible.builtin.get_url:
+        url: "https://storage.yandexcloud.net/{{ artifacts_bucket_name }}/{{ app_jar_key }}"
+        dest: "{{ app_dir }}/app.jar"
+        headers:
+          X-YaCloud-SubjectToken: "{{ (vm_metadata_token.content | from_json).access_token }}"
+        owner: "{{ ansible_user }}"
+        group: "{{ ansible_user }}"
+        mode: "0644"
+        force: true
+      no_log: true
+
+    - name: Copy lightweight runtime Dockerfile to VM
+      ansible.builtin.copy:
+        src: "{{ playbook_dir }}/../Dockerfile.runtime"
+        dest: "{{ app_dir }}/Dockerfile"
+        owner: "{{ ansible_user }}"
+        group: "{{ ansible_user }}"
+        mode: "0644"
+
+    - name: Copy Docker Compose files to VM
+      ansible.builtin.copy:
+        src: "{{ playbook_dir }}/../{{ item }}"
+        dest: "{{ app_dir }}/"
+        owner: "{{ ansible_user }}"
+        group: "{{ ansible_user }}"
+        mode: preserve
+      loop:
+        - .dockerignore
+        - docker-compose.yml
+
+    - name: Write environment variables file (.env) securely
+      ansible.builtin.copy:
+        dest: "{{ app_dir }}/.env"
+        owner: "{{ ansible_user }}"
+        group: "{{ ansible_user }}"
+        mode: "0600"
+        content: |
+          POSTGRES_USER={{ postgres_user }}
+          POSTGRES_PASSWORD={{ postgres_password }}
+          YDB_JDBC_URL={{ ydb_jdbc_url }}
+          YDB_TABLE_NAME={{ ydb_table_name }}
+      no_log: true
+
+    - name: Build lightweight JRE image and start containers via Docker Compose
+      ansible.builtin.command:
+        cmd: docker compose up -d --build
+        chdir: "{{ app_dir }}"
+      register: compose_result
+      changed_when: true
+
+    - name: Remove dangling Docker images to save disk space
+      ansible.builtin.command:
+        cmd: docker image prune -f
+      changed_when: false
+
+    - name: Wait for Spring Boot /actuator/health endpoint to become UP
+      ansible.builtin.uri:
+        url: http://127.0.0.1:8080/actuator/health
+        return_content: true
+        status_code: 200
+      register: health_check
+      until: health_check.status == 200 and '"UP"' in health_check.content
+      retries: 36
+      delay: 5

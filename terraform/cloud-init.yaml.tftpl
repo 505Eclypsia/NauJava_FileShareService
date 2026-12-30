@@ -1,0 +1,14 @@
+#cloud-config
+users:
+  - name: ${vm_admin_user}
+    groups: sudo
+    shell: /bin/bash
+    sudo: "ALL=(ALL) NOPASSWD:ALL"
+    ssh_authorized_keys:
+      - ${ssh_public_key}
+
+package_update: true
+packages:
+  - python3
+  - ca-certificates
+  - curl

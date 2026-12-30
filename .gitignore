@@ -32,3 +32,21 @@ build/
 
 ### VS Code ###
 .vscode/
+
+### Terraform ###
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfvars
+*.tfvars.json
+!*.tfvars.example
+crash.log
+
+### Ansible & Secrets ###
+ansible/inventory.ini
+ansible/group_vars/all.yml
+ansible/vars/secrets.yml
+.env
+*.pem
+*.key
+
